@@ -1,1 +1,5 @@
-requirements.txt
+aiogram==3.15.0
+edge-tts==7.0.0
+pypdf==5.1.0
+python-docx==1.1.2
+aiohttp==3.11.11
