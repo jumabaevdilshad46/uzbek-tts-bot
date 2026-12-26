@@ -18,8 +18,7 @@ from google.genai import types as gtypes
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 PORT = int(os.environ.get("PORT", 10000))
-MODEL_NAME = "gemini-2.5-flash"
-
+MODEL_NAME = "gemini-3.5-flash-lite"
 # 24ms silent MPEG-2 Layer 3 frame (24kHz, 48kbps, mono — matches edge-tts)
 SILENT_MP3_FRAME = b"\xff\xf3\x60\xc0" + b"\x00" * 140
 PAUSE_4_SEC = SILENT_MP3_FRAME * 170
