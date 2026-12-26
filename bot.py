@@ -507,4 +507,49 @@ async def handle_doc(message: types.Message):
         "📅 Interval takrorlashga qo'shildi (1, 3, 7, 14-kun).\n\n"
         "Qaysi rejimda tayyorlaylik?",
         parse_mode="HTML",
-        reply_markup=topic_actions_kb(t
+        reply_markup=topic_actions_kb(topic["id"]),
+    )
+
+
+async def spaced_repetition_worker():
+    while True:
+        await asyncio.sleep(1800)  # Har 30 daqiqada tekshiradi
+        now = time.time()
+        for uid, topics in list(user_topics.items()):
+            for t in topics:
+                days_passed = (now - t["created_at"]) / 86400
+                for d in SR_DAYS:
+                    if days_passed >= d and d not in t["sent_days"]:
+                        t["sent_days"].append(d)
+                        try:
+                            await bot.send_message(
+                                uid,
+                                f"📅 <b>Takrorlash vaqti ({d}-kun)!</b>\n"
+                                f"📘 Mavzu: <b>{t['title']}</b>\n"
+                                "Xotirada mustahkamlash uchun Pareto yoki Active Recall ni bosing:",
+                                parse_mode="HTML",
+                                reply_markup=topic_actions_kb(t["id"]),
+                            )
+                        except Exception:
+                            pass
+
+
+async def start_health_server():
+    app = web.Application()
+    app.router.add_get("/", lambda req: web.Response(text="AI Repetitor Bot ishlayapti!"))
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", PORT)
+    await site.start()
+
+
+async def main():
+    if not BOT_TOKEN:
+        raise RuntimeError("BOT_TOKEN topilmadi!")
+    await start_health_server()
+    asyncio.create_task(spaced_repetition_worker())
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
